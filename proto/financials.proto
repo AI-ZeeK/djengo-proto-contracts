@@ -272,6 +272,9 @@ service FinancialsService {
   rpc AttachOrganizationTrial (AttachOrganizationTrialRequest) returns (OrganizationSubscriptionResponse);
   /// Lengthen a new organization's trial (e.g. an outreach offer code). Never shortens; trialing only.
   rpc ExtendOrganizationTrial (ExtendOrganizationTrialRequest) returns (OrganizationSubscriptionResponse);
+  /// Platform admin: switch an organization onto a plan for a set number of days with no
+  /// payment (test accounts, pilots, comped customers). Renews from the current end if still live.
+  rpc GrantOrganizationLicense (GrantOrganizationLicenseRequest) returns (OrganizationSubscriptionResponse);
   rpc CheckStaffSeatAvailability (CheckStaffSeatAvailabilityRequest) returns (CheckStaffSeatAvailabilityResponse);
 
   // ── Revenue streams (hospitality taxonomy) — FinancialsService only ───────
@@ -3946,6 +3949,17 @@ message ExtendOrganizationTrialRequest {
   int32 trial_days = 2;
   /// Shown in logs, e.g. "outreach code HTL-ABJ-7Q2K".
   optional string reason = 3;
+}
+
+message GrantOrganizationLicenseRequest {
+  string organization_id = 1;
+  string plan_id = 2;
+  /// Licence length in days (1–1095).
+  int32 days = 3;
+  /// Why it was granted, e.g. "QA test account". Logged.
+  optional string note = 4;
+  /// Admin user id that granted it. Logged.
+  optional string granted_by = 5;
 }
 
 message CheckStaffSeatAvailabilityRequest {
